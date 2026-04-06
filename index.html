@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Minha Rotina</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+:root {
+  --bg: #0c0c0c;
+  --surface: #161616;
+  --card: #1e1e1e;
+  --border: #2c2c2c;
+  --green: #4a7c59;
+  --green-l: #6aab7a;
+  --green-d: #2d4f38;
+  --white: #f0ede8;
+  --muted: #555;
+  --accent: #c8b89a;
+  --red: #9b3a3a;
+  --church: #7a6a9b;
+  --church-l: #a090c8;
+}
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+  padding-bottom: 100px;
+}
+
+/* HEADER */
+.header {
+  padding: 32px 20px 20px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 100;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.app-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 38px;
+  letter-spacing: 2px;
+  line-height: 1;
+  color: var(--white);
+}
+
+.app-date {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.progress-track {
+  flex: 1;
+  height: 2px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--green-l));
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+.progress-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--green-l);
+  min-width: 36px;
+  text-align: right;
+}
+
+/* DAY TABS */
+.days-nav {
+  display: flex;
+  overflow-x: auto;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+  background: var(--bg);
+  position: sticky;
+  top: 97px;
+  z-index: 99;
+}
+.days-nav::-webkit-scrollbar { display: none; }
+
+.day-tab {
+  flex-shrink: 0;
+  padding: 14px 18px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  border: none;
+  background: none;
+  color: var(--muted);
+  transition: all 0.2s;
+  position: relative;
+}
+
+.day-tab:hover { color: var(--white); }
+
+.day-tab.active {
+  color: var(--green-l);
+  border-bottom: 2px solid var(--green-l);
+  background: rgba(74,124,89,0.06);
+}
+
+.day-tab .today-dot {
+  width: 4px; height: 4px;
+  background: var(--green-l);
+  border-radius: 50%;
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* CONTENT */
+.content {
+  padding: 24px 20px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.day-panel { display: none; }
+.day-panel.active { display: block; }
+
+/* SECTION */
+.section { margin-bottom: 32px; }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+}
+
+.dot-work { background: var(--accent); }
+.dot-free { background: var(--green-l); }
+.dot-church { background: var(--church-l); }
+.dot-habit { background: #5a9fd4; }
+
+.add-btn {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--green-l);
+  background: none;
+  border: 1px solid var(--green-d);
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-radius: 2px;
+}
+
+.add-btn:hover { background: var(--green-d); }
+
+/* TASK */
+.task-list { display: flex; flex-direction: column; gap: 2px; }
+
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  transition: all 0.2s;
+  position: relative;
+  animation: slideIn 0.25s ease both;
+}
+
+@keyframes slideIn {
+  from { opacity:0; transform: translateY(6px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+.task-item:hover { border-color: #3a3a3a; }
+.task-item.done { background: rgba(74,124,89,0.06); border-color: var(--green-d); }
+.task-item.done .task-text { text-decoration: line-through; opacity: 0.35; }
+.task-item.done .task-time { opacity: 0.3; }
+
+.task-check {
+  width: 18px; height: 18px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  margin-top: 1px;
+}
+
+.task-item.done .task-check {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.task-item.done .task-check::after {
+  content: '✓';
+  font-size: 11px;
+  color: white;
+  font-weight: 500;
+}
+
+.task-body { flex: 1; min-width: 0; }
+
+.task-time {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--accent);
+  margin-bottom: 2px;
+  letter-spacing: 1px;
+}
+
+.task-text {
+  font-size: 14px;
+  color: var(--white);
+  opacity: 0.88;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.task-actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  flex-shrink: 0;
+}
+
+.task-item:hover .task-actions { opacity: 1; }
+
+.task-btn {
+  width: 26px; height: 26px;
+  border: none;
+  background: var(--card);
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+  color: var(--white);
+}
+
+.task-btn:hover { background: var(--border); }
+.task-btn.del:hover { background: var(--red); }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  width: 100%;
+  max-width: 680px;
+  padding: 28px 24px 40px;
+  transform: translateY(20px);
+  transition: transform 0.25s ease;
+  border-radius: 12px 12px 0 0;
+}
+
+.modal-overlay.open .modal { transform: translateY(0); }
+
+.modal-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+  color: var(--white);
+}
+
+.modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.modal-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.modal-input {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  padding: 12px 14px;
+  border-radius: 3px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+
+.modal-input:focus { border-color: var(--green); }
+
+.modal-select {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--white);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  padding: 12px 14px;
+  border-radius: 3px;
+  outline: none;
+  width: 100%;
+  cursor: pointer;
+}
+
+.modal-select option { background: var(--card); }
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btn-save {
+  flex: 1;
+  background: var(--green);
+  color: white;
+  border: none;
+  padding: 14px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background 0.2s;
+}
+
+.btn-save:hover { background: var(--green-l); }
+
+.btn-cancel {
+  background: var(--card);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 14px 20px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.2s;
+}
+
+.btn-cancel:hover { color: var(--white); border-color: #555; }
+
+/* EMPTY */
+.empty-state {
+  text-align: center;
+  padding: 32px 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* RESET BTN */
+.reset-bar {
+  padding: 14px 20px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  background: var(--bg);
+  z-index: 98;
+}
+
+.reset-btn {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--border);
+  padding: 8px 20px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+
+.reset-btn:hover { color: var(--white); border-color: var(--muted); }
+
+/* CHURCH TAG */
+.church-tag {
+  font-size: 10px;
+  color: var(--church-l);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 1px;
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-top">
+    <div>
+      <div class="app-title">MINHA ROTINA</div>
+      <div class="app-date" id="currentDate"></div>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-label" id="progressLabel">0%</div>
+  </div>
+</header>
+
+<nav class="days-nav" id="daysNav">
+  <button class="day-tab" onclick="showDay('seg',this)">Seg</button>
+  <button class="day-tab" onclick="showDay('ter',this)">Ter</button>
+  <button class="day-tab" onclick="showDay('qua',this)">Qua</button>
+  <button class="day-tab" onclick="showDay('qui',this)">Qui</button>
+  <button class="day-tab" onclick="showDay('sex',this)">Sex</button>
+  <button class="day-tab" onclick="showDay('sab',this)">Sáb</button>
+  <button class="day-tab" onclick="showDay('sab_trab',this)">Sáb+</button>
+  <button class="day-tab" onclick="showDay('dom',this)">Dom</button>
+</nav>
+
+<main class="content" id="mainContent"></main>
+
+<div class="reset-bar">
+  <button class="reset-btn" onclick="resetDay()">↺ Resetar dia atual</button>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Nova Tarefa</div>
+    <div class="modal-field">
+      <label class="modal-label">Horário (ex: 14h30)</label>
+      <input class="modal-input" id="inputTime" placeholder="14h30 – 15h30" />
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Tarefa</label>
+      <input class="modal-input" id="inputText" placeholder="Descreva a atividade..." />
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Categoria</label>
+      <select class="modal-select" id="inputCat">
+        <option value="work">⚙ Trabalho</option>
+        <option value="free">🌿 Tempo livre</option>
+        <option value="church">⛪ Igreja</option>
+        <option value="habit">💪 Hábito</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveTask()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────
+const DAYS = ['seg','ter','qua','qui','sex','sab','sab_trab','dom'];
+const DAY_LABELS = {seg:'Segunda',ter:'Terça',qua:'Quarta',qui:'Quinta',sex:'Sexta',sab:'Sábado',sab_trab:'Sábado (trabalhado)',dom:'Domingo'};
+
+const SECTIONS = {
+  work:   { label: 'Trabalho',     dot: 'dot-work',   emoji: '⚙' },
+  free:   { label: 'Tempo Livre',  dot: 'dot-free',   emoji: '🌿' },
+  church: { label: 'Igreja',       dot: 'dot-church',  emoji: '⛪' },
+  habit:  { label: 'Hábitos',      dot: 'dot-habit',   emoji: '💪' },
+};
+
+const DEFAULT_TASKS = {
+  seg: [
+    {id:'s1',time:'02h30',text:'Acordar — água, sem celular',cat:'work',done:false},
+    {id:'s2',time:'03h00 – 14h00',text:'Trabalho',cat:'work',done:false},
+    {id:'s3',time:'14h00 – 14h30',text:'Banho + refeição leve',cat:'free',done:false},
+    {id:'s4',time:'14h30 – 16h00',text:'Academia 🏋️',cat:'habit',done:false},
+    {id:'s5',time:'16h00 – 17h00',text:'Estudo / Pomodoro 25min',cat:'habit',done:false},
+    {id:'s6',time:'17h00 – 18h30',text:'Tempo livre / hobby / descanso ativo',cat:'free',done:false},
+    {id:'s7',time:'18h30',text:'Jantar',cat:'free',done:false},
+    {id:'s8',time:'19h15',text:'Preparar roupa e marmita de amanhã',cat:'habit',done:false},
+    {id:'s9',time:'20h00',text:'Dormir 😴',cat:'habit',done:false},
+  ],
+  ter: [
+    {id:'t1',time:'02h30',text:'Acordar — água, sem celular',cat:'work',done:false},
+    {id:'t2',time:'03h00 – 14h00',text:'Trabalho',cat:'work',done:false},
+    {id:'t3',time:'14h00 – 15h00',text:'Banho + refeição leve',cat:'free',done:false},
+    {id:'t4',time:'15h00 – 17h00',text:'Limpeza da igreja ⛪',cat:'church',done:false},
+    {id:'t5',time:'17h00 – 17h45',text:'Corrida leve ou caminhada 🏃',cat:'habit',done:false},
+    {id:'t6',time:'18h00 – 18h45',text:'Estudo / Pomodoro 25min',cat:'habit',done:false},
+    {id:'t7',time:'19h00',text:'Jantar',cat:'free',done:false},
+    {id:'t8',time:'19h30',text:'Preparar roupa e marmita de amanhã',cat:'habit',done:false},
+    {id:'t9',time:'20h00',text:'Dormir 😴',cat:'habit',done:false},
+  ],
+  qua: [
+    {id:'q1',time:'02h30',text:'Acordar — água, sem celular',cat:'work',done:false},
+    {id:'q2',time:'03h00 – 14h00',text:'Trabalho',cat:'work',done:false},
+    {id:'q3',time:'14h00 – 15h00',text:'Banho + refeição leve',cat:'free',done:false},
+    {id:'q4',time:'15h00 – 16h00',text:'Igreja ⛪',cat:'church',done:false},
+    {id:'q5',time:'16h00 – 17h30',text:'Academia 🏋️',cat:'habit',done:false},
+    {id:'q6',time:'17h30 – 18h30',text:'Jantar + descanso',cat:'free',done:false},
+    {id:'q7',time:'19h00 – 19h30',text:'Igreja ⛪',cat:'church',done:false},
+    {id:'q8',time:'19h45',text:'Preparar roupa e marmita de amanhã',cat:'habit',done:false},
+    {id:'q9',time:'20h15',text:'Dormir 😴',cat:'habit',done:false},
+  ],
+  qui: [
+    {id:'qi1',time:'02h30',text:'Acordar — água, sem celular',cat:'work',done:false},
+    {id:'qi2',time:'03h00 – 14h00',text:'Trabalho',cat:'work',done:false},
+    {id:'qi3',time:'14h00 – 14h30',text:'Banho + refeição leve',cat:'free',done:false},
+    {id:'qi4',time:'14h30 – 16h00',text:'Academia 🏋️',cat:'habit',done:false},
+    {id:'qi5',time:'16h00 – 17h00',text:'Estudo / Pomodoro 25min',cat:'habit',done:false},
+    {id:'qi6',time:'17h00 – 18h30',text:'Tempo livre / hobby / fotografia',cat:'free',done:false},
+    {id:'qi7',time:'18h30',text:'Jantar',cat:'free',done:false},
+    {id:'qi8',time:'19h15',text:'Preparar roupa e marmita de amanhã',cat:'habit',done:false},
+    {id:'qi9',time:'20h00',text:'Dormir 😴',cat:'habit',done:false},
+  ],
+  sex: [
+    {id:'sx1',time:'02h30',text:'Acordar — água, sem celular',cat:'work',done:false},
+    {id:'sx2',time:'03h00 – 14h00',text:'Trabalho',cat:'work',done:false},
+    {id:'sx3',time:'14h00 – 15h00',text:'Banho + refeição leve',cat:'free',done:false},
+    {id:'sx4',time:'15h00 – 16h00',text:'Igreja ⛪',cat:'church',done:false},
+    {id:'sx5',time:'16h00 – 17h00',text:'Corrida ou caminhada 🏃',cat:'habit',done:false},
+    {id:'sx6',time:'17h00 – 18h00',text:'Estudo / leitura',cat:'habit',done:false},
+    {id:'sx7',time:'18h00',text:'Jantar',cat:'free',done:false},
+    {id:'sx8',time:'19h00',text:'Preparar roupa e marmita de amanhã',cat:'habit',done:false},
+    {id:'sx9',time:'19h30',text:'Relaxar — sem telas pesadas',cat:'free',done:false},
+    {id:'sx10',time:'20h00',text:'Dormir 😴',cat:'habit',done:false},
+  ],
+  sab: [
+    {id:'sb1',time:'06h00 – 06h30',text:'Acordar com calma ☀️',cat:'free',done:false},
+    {id:'sb2',time:'07h00 – 08h30',text:'Academia 🏋️',cat:'habit',done:false},
+    {id:'sb3',time:'09h00 – 10h00',text:'Café da manhã caprichado',cat:'free',done:false},
+    {id:'sb4',time:'10h00 – 12h00',text:'Preparar marmitas da semana toda 🍱',cat:'habit',done:false},
+    {id:'sb5',time:'12h00 – 14h00',text:'Tempo livre — passeio, café, fotografia',cat:'free',done:false},
+    {id:'sb6',time:'14h00 – 17h00',text:'Saída intencional — trilha, praia ou café novo 🌿',cat:'free',done:false},
+    {id:'sb7',time:'17h00 – 19h00',text:'Descanso, leitura ou série',cat:'free',done:false},
+    {id:'sb8',time:'21h00',text:'Dormir (pode dormir mais hoje) 😴',cat:'habit',done:false},
+  ],
+  sab_trab: [
+    {id:'st1',time:'02h30',text:'Acordar — água, sem celular',cat:'work',done:false},
+    {id:'st2',time:'03h00 – 14h00',text:'Trabalho',cat:'work',done:false},
+    {id:'st3',time:'14h00 – 14h30',text:'Banho + refeição',cat:'free',done:false},
+    {id:'st4',time:'14h30 – 16h00',text:'Academia 🏋️ (não pula mesmo no sábado)',cat:'habit',done:false},
+    {id:'st5',time:'16h00 – 17h00',text:'Preparar marmitas da semana 🍱',cat:'habit',done:false},
+    {id:'st6',time:'17h00 – 19h00',text:'Saída rápida ou descanso ativo',cat:'free',done:false},
+    {id:'st7',time:'19h00',text:'Jantar',cat:'free',done:false},
+    {id:'st8',time:'20h00',text:'Dormir 😴',cat:'habit',done:false},
+  ],
+  dom: [
+    {id:'dm1',time:'06h30',text:'Acordar',cat:'free',done:false},
+    {id:'dm2',time:'07h30 – 10h00',text:'Igreja ⛪',cat:'church',done:false},
+    {id:'dm3',time:'10h00 – 11h00',text:'Café da manhã tranquilo',cat:'free',done:false},
+    {id:'dm4',time:'11h00 – 13h00',text:'Descanso, leitura ou lazer',cat:'free',done:false},
+    {id:'dm5',time:'13h00',text:'Almoço',cat:'free',done:false},
+    {id:'dm6',time:'14h00',text:'Descanso leve',cat:'free',done:false},
+    {id:'dm7',time:'15h00 – 17h30',text:'Igreja ⛪',cat:'church',done:false},
+    {id:'dm8',time:'17h30 – 19h00',text:'Revisão semanal no caderno + planejar semana',cat:'habit',done:false},
+    {id:'dm9',time:'19h00',text:'Jantar',cat:'free',done:false},
+    {id:'dm10',time:'20h00 – 20h30',text:'Dormir — amanhã começa às 2h30 😴',cat:'habit',done:false},
+  ],
+};
+
+// ─── STATE ───────────────────────────────────────────────────
+let state = {};
+let currentDay = 'seg';
+let editingTask = null; // {day, id}
+let addingTo = null; // {day, cat}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('rotina_state_v2');
+    if (saved) {
+      state = JSON.parse(saved);
+      // merge missing days
+      for (const day of DAYS) {
+        if (!state[day]) state[day] = JSON.parse(JSON.stringify(DEFAULT_TASKS[day]));
+      }
+    } else {
+      state = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+    }
+  } catch(e) {
+    state = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+  }
+}
+
+function saveState() {
+  localStorage.setItem('rotina_state_v2', JSON.stringify(state));
+}
+
+// ─── RENDER ──────────────────────────────────────────────────
+function render() {
+  const content = document.getElementById('mainContent');
+  content.innerHTML = '';
+
+  for (const day of DAYS) {
+    const panel = document.createElement('div');
+    panel.className = 'day-panel' + (day === currentDay ? ' active' : '');
+    panel.id = 'panel-' + day;
+
+    const tasks = state[day] || [];
+    const cats = ['work','church','free','habit'];
+
+    for (const cat of cats) {
+      const catTasks = tasks.filter(t => t.cat === cat);
+      if (catTasks.length === 0 && day !== currentDay) continue;
+
+      const sec = SECTIONS[cat];
+      const section = document.createElement('div');
+      section.className = 'section';
+
+      section.innerHTML = `
+        <div class="section-header">
+          <div class="section-title">
+            <span class="dot ${sec.dot}"></span>
+            ${sec.label}
+          </div>
+          <button class="add-btn" onclick="openAddModal('${day}','${cat}')">+ Adicionar</button>
+        </div>
+        <div class="task-list" id="list-${day}-${cat}">
+          ${catTasks.length === 0 ? '<div class="empty-state">Nenhuma tarefa. Adicione uma! 👆</div>' : ''}
+        </div>
+      `;
+      panel.appendChild(section);
+
+      const list = section.querySelector(`#list-${day}-${cat}`);
+      for (const task of catTasks) {
+        list.appendChild(createTaskEl(day, task));
+      }
+    }
+
+    content.appendChild(panel);
+  }
+
+  updateProgress();
+  updateDate();
+  markToday();
+}
+
+function createTaskEl(day, task) {
+  const el = document.createElement('div');
+  el.className = 'task-item' + (task.done ? ' done' : '');
+  el.id = 'task-' + task.id;
+  el.innerHTML = `
+    <div class="task-check" onclick="toggleTask('${day}','${task.id}')"></div>
+    <div class="task-body">
+      ${task.time ? `<div class="task-time">${task.time}</div>` : ''}
+      <div class="task-text">${task.text}</div>
+    </div>
+    <div class="task-actions">
+      <button class="task-btn" onclick="openEditModal('${day}','${task.id}')" title="Editar">✏️</button>
+      <button class="task-btn del" onclick="deleteTask('${day}','${task.id}')" title="Excluir">🗑</button>
+    </div>
+  `;
+  return el;
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────────
+function toggleTask(day, id) {
+  const task = state[day].find(t => t.id === id);
+  if (task) { task.done = !task.done; saveState(); render(); showDay(currentDay); }
+}
+
+function deleteTask(day, id) {
+  state[day] = state[day].filter(t => t.id !== id);
+  saveState(); render(); showDay(currentDay);
+}
+
+function resetDay() {
+  if (!confirm(`Resetar todas as tarefas de ${DAY_LABELS[currentDay]}?`)) return;
+  state[currentDay] = state[currentDay].map(t => ({...t, done:false}));
+  saveState(); render(); showDay(currentDay);
+}
+
+// ─── MODAL ───────────────────────────────────────────────────
+function openAddModal(day, cat) {
+  editingTask = null;
+  addingTo = {day, cat};
+  document.getElementById('modalTitle').textContent = 'Nova Tarefa';
+  document.getElementById('inputTime').value = '';
+  document.getElementById('inputText').value = '';
+  document.getElementById('inputCat').value = cat;
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('inputText').focus(), 300);
+}
+
+function openEditModal(day, id) {
+  const task = state[day].find(t => t.id === id);
+  if (!task) return;
+  editingTask = {day, id};
+  addingTo = null;
+  document.getElementById('modalTitle').textContent = 'Editar Tarefa';
+  document.getElementById('inputTime').value = task.time || '';
+  document.getElementById('inputText').value = task.text;
+  document.getElementById('inputCat').value = task.cat;
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('inputText').focus(), 300);
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  editingTask = null; addingTo = null;
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function saveTask() {
+  const time = document.getElementById('inputTime').value.trim();
+  const text = document.getElementById('inputText').value.trim();
+  const cat  = document.getElementById('inputCat').value;
+  if (!text) { document.getElementById('inputText').focus(); return; }
+
+  if (editingTask) {
+    const task = state[editingTask.day].find(t => t.id === editingTask.id);
+    if (task) { task.time = time; task.text = text; task.cat = cat; }
+  } else if (addingTo) {
+    const id = 'u_' + Date.now();
+    state[addingTo.day].push({id, time, text, cat, done:false});
+  }
+
+  saveState(); closeModal(); render(); showDay(currentDay);
+}
+
+// enter key
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('modalOverlay').classList.contains('open')) saveTask();
+  if (e.key === 'Escape') closeModal();
+});
+
+// ─── NAV ─────────────────────────────────────────────────────
+function showDay(day, btn) {
+  currentDay = day;
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById('panel-' + day);
+  if (panel) panel.classList.add('active');
+  document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else {
+    const tabs = document.querySelectorAll('.day-tab');
+    const idx = DAYS.indexOf(day);
+    if (tabs[idx]) tabs[idx].classList.add('active');
+  }
+  updateProgress();
+}
+
+function updateProgress() {
+  const tasks = state[currentDay] || [];
+  if (tasks.length === 0) { setProgress(0); return; }
+  const done = tasks.filter(t => t.done).length;
+  const pct = Math.round((done / tasks.length) * 100);
+  setProgress(pct);
+}
+
+function setProgress(pct) {
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = pct + '%';
+}
+
+function updateDate() {
+  const days = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const now = new Date();
+  document.getElementById('currentDate').textContent =
+    `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+}
+
+function markToday() {
+  const map = [null,'seg','ter','qua','qui','sex','sab','dom'];
+  const todayKey = map[new Date().getDay()];
+  const tabs = document.querySelectorAll('.day-tab');
+  tabs.forEach((tab, i) => {
+    tab.querySelector('.today-dot')?.remove();
+    if (DAYS[i] === todayKey) {
+      const dot = document.createElement('span');
+      dot.className = 'today-dot';
+      tab.appendChild(dot);
+    }
+  });
+}
+
+function autoSelectToday() {
+  const map = [6,'seg','ter','qua','qui','sex','sab','dom'];
+  // map[0]=dom=index 7 in DAYS
+  const jsDay = new Date().getDay();
+  const dayMap = {0:'dom',1:'seg',2:'ter',3:'qua',4:'qui',5:'sex',6:'sab'};
+  const today = dayMap[jsDay] || 'seg';
+  showDay(today);
+}
+
+// ─── INIT ────────────────────────────────────────────────────
+loadState();
+render();
+autoSelectToday();
+</script>
+</body>
+</html>
